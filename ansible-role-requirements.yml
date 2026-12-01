@@ -182,7 +182,7 @@
 - name: os_neutron
   scm: git
   src: https://github.com/elastx/openstack-ansible-os_neutron
-  version: 64cefcfdc46c3e568c6f891babdf529c360380d7
+  version: 78fca6e95b73e52a5e0ae845a1a3365a279006f3
   trackbranch: elastx/yoga
   shallow_since: '2023-10-12'
 - name: os_nova
