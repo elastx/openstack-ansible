@@ -286,10 +286,18 @@ haproxy_keystone_service:
     - "maxconn {{ keystone_wsgi_processes | default(9) // 3 }}"
   haproxy_frontend_raw:
     - "acl elastx_src src 100.80.0.0/22 100.80.4.0/22 100.80.8.0/22 100.82.0.0/22 88.80.0.0/20 91.197.40.0/22 185.24.132.0/22 185.141.30.0/23 192.121.20.0/24 192.121.165.0/24 212.237.144.0/22 212.237.148.0/22 217.61.244.0/22 2a07:2180::/29"
-    - "stick-table type ip size 200k expire 300s store http_err_rate(60s)"
+    # Brute-force guard: 10 failed POSTs (401) in 60s lock the source out for
+    # 300s; gpt0 holds the lock-until epoch, set once per trigger. Other errors
+    # and our own 429s never count. The 429 body is keystone's error format.
+    - "stick-table type ipv6 size 200k expire 300s store gpc0_rate(60s),gpt0"
     - "http-request track-sc0 src"
     - "http-request allow if elastx_src"
-    - "http-request deny deny_status 429 if { sc_http_err_rate(0) ge 5 }"
+    - "http-request set-var(txn.now) date"
+    - "acl locked sc_get_gpt0(0),sub(txn.now) gt 0"
+    - "http-request sc-set-gpt0(0) date,add(300) if !locked { sc_gpc0_rate(0) ge 10 }"
+    - 'http-request deny deny_status 429 content-type application/json lf-string ''{"error":{"code":429,"title":"Too Many Requests","message":"Too many failed login attempts. Try again in %[sc_get_gpt0(0),sub(txn.now)] seconds."}}'' hdr Retry-After "%[sc_get_gpt0(0),sub(txn.now)]" if locked'
+    - "http-request set-var(txn.post) bool(1) if METH_POST"
+    - "http-response sc-inc-gpc0(0) if { status 401 } { var(txn.post) -m bool }"
 
 haproxy_letsencrypt_service:
   haproxy_service_name: letsencrypt
