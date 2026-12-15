@@ -1,0 +1,7 @@
+---
+features:
+  - |
+    The Elastx Nova build now supports ``[libvirt] hostdev_rom_bar``, which
+    can be set to ``off`` to hide the ROM BAR of PCI passthrough devices from
+    guests. This is useful for passed-through GPUs where exposing the ROM BAR
+    causes problems. Configure it through ``nova_nova_conf_overrides``.

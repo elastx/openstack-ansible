@@ -198,9 +198,9 @@ networking_nsxlib_git_install_branch: 0a75bd5669e77df5e4c216c2deea48035b2f9fe2
 networking_nsxlib_git_track_branch: master
 
 ## Nova service
-nova_git_repo: https://github.com/openstack/nova
-nova_git_install_branch: unmaintained/yoga
-nova_git_track_branch: unmaintained/yoga
+nova_git_repo: https://github.com/elastx/nova
+nova_git_install_branch: 60a8fdb68cb328c86bd3809fb7f602bf1cdbe326
+nova_git_track_branch: elastx/yoga
 
 
 ## Sahara service
